@@ -170,7 +170,7 @@ function Home() {
                   <div>
 
                     <span className="card-label">
-                      TOTAL BALANCE
+                      DEMO BALANCE
                     </span>
 
                     <div className="card-balance">

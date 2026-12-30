@@ -99,7 +99,7 @@ function Register() {
         alert(message);
       } else if (error.request) {
         alert(
-          "Unable to connect to the server. Please make sure Spring Boot is running on port 8080."
+          `Unable to reach ${api.defaults.baseURL}. Check that the server is running and allows this site.`
         );
       } else {
         alert("Something went wrong. Please try again.");

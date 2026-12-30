@@ -98,6 +98,8 @@ public class AuthController {
                         request.getEmail()
                 );
 
+        customerService.ensureCustomerAccount(customer);
+
         String token =
                 jwtService.generateToken(
                         customer.getEmail(),

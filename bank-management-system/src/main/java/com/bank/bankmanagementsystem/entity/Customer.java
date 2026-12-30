@@ -27,6 +27,7 @@ public class Customer {
     private String address;
 
     @Column(nullable = false)
+    @com.fasterxml.jackson.annotation.JsonIgnore
     private String password;
 
     @Enumerated(EnumType.STRING)
@@ -41,6 +42,7 @@ public class Customer {
             cascade = CascadeType.ALL,
             orphanRemoval = true
     )
+    @com.fasterxml.jackson.annotation.JsonIgnore
     private List<Account> accounts = new ArrayList<>();
 
     @PrePersist

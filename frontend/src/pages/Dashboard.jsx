@@ -1,3 +1,4 @@
+import useAccount, { money } from "../useAccount";
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -12,7 +13,6 @@ import {
   WalletCards,
   X,
   MoreHorizontal,
-  Download,
   Eye,
 } from "lucide-react";
 
@@ -20,6 +20,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 function Dashboard() {
+  const { account, error, history } = useAccount(true);
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const navigate = useNavigate();
@@ -28,6 +29,12 @@ function Dashboard() {
     localStorage.removeItem("token");
     navigate("/login");
   };
+
+  if (!account) return <p role="status">{error || "Loading account..."}</p>;
+
+  const incoming = tx => tx.receiverAccount?.accountNumber === account.accountNumber;
+  const total = credit => history.reduce((sum, tx) =>
+    incoming(tx) === credit ? sum + Math.round(tx.amount * 100) : sum, 0) / 100;
 
   return (
     <div className="dashboard">
@@ -239,7 +246,7 @@ function Dashboard() {
                 </strong>
 
                 <span>
-                  Customer
+                  {account.name}
                 </span>
 
               </div>
@@ -268,7 +275,7 @@ function Dashboard() {
                 </span>
 
                 <h2>
-                  ₹84,520.00
+                  {money(account.balance)}
                 </h2>
 
               </div>
@@ -290,7 +297,7 @@ function Dashboard() {
               </span>
 
               <strong>
-                ● Active
+                ● {account.status}
               </strong>
 
             </div>
@@ -313,11 +320,11 @@ function Dashboard() {
             </span>
 
             <strong>
-              ₹42,850
+              {money(total(true))}
             </strong>
 
             <small>
-              This month
+              All time
             </small>
 
           </div>
@@ -338,11 +345,11 @@ function Dashboard() {
             </span>
 
             <strong>
-              ₹18,320
+              {money(total(false))}
             </strong>
 
             <small>
-              This month
+              All time
             </small>
 
           </div>
@@ -396,7 +403,7 @@ function Dashboard() {
 
 
                 <span>
-                  SAVINGS
+                  {account.accountType}
                 </span>
 
               </div>
@@ -408,7 +415,7 @@ function Dashboard() {
 
 
               <strong className="account-number">
-                •••• •••• •••• 4821
+                {account.accountNumber}
               </strong>
 
 
@@ -421,7 +428,7 @@ function Dashboard() {
                   </span>
 
                   <strong>
-                    ₹84,520.00
+                    {money(account.balance)}
                   </strong>
 
                 </div>
@@ -434,7 +441,7 @@ function Dashboard() {
                   </span>
 
                   <strong className="account-active">
-                    ● ACTIVE
+                    ● {account.status}
                   </strong>
 
                 </div>
@@ -567,68 +574,26 @@ function Dashboard() {
             </div>
 
 
-            <div className="transaction-actions">
 
-              <button className="export-button">
-
-                <Download size={14} />
-
-                Export
-
-              </button>
-
-
-              <button className="panel-action">
-                View all
-              </button>
-
-            </div>
 
           </div>
 
 
           <div className="transaction-list">
 
-            <Transaction
-              icon={<ArrowDownLeft size={18} />}
-              title="Money received"
-              subtitle="Transfer from another account"
-              amount="+ ₹8,000"
-              positive
-              date="Today, 10:32 AM"
-              status="Completed"
-            />
-
-
-            <Transaction
-              icon={<ArrowUpRight size={18} />}
-              title="Online payment"
-              subtitle="Shopping transaction"
-              amount="- ₹2,500"
-              date="Yesterday, 4:18 PM"
-              status="Completed"
-            />
-
-
-            <Transaction
-              icon={<ArrowDownLeft size={18} />}
-              title="Salary credit"
-              subtitle="Monthly salary"
-              amount="+ ₹35,000"
-              positive
-              date="Aug 30, 9:15 AM"
-              status="Completed"
-            />
-
-
-            <Transaction
-              icon={<ArrowUpRight size={18} />}
-              title="Fund transfer"
-              subtitle="Transfer to another account"
-              amount="- ₹5,000"
-              date="Aug 28, 2:45 PM"
-              status="Completed"
-            />
+            {history.length === 0 && <p>No transactions yet.</p>}
+            {history.map(tx => (
+              <Transaction
+                key={tx.transactionReference}
+                icon={incoming(tx) ? <ArrowDownLeft size={18} /> : <ArrowUpRight size={18} />}
+                title={tx.transactionType}
+                subtitle={tx.transactionReference}
+                amount={(incoming(tx) ? "+ " : "- ") + money(tx.amount)}
+                positive={incoming(tx)}
+                date={new Date(tx.transactionDate).toLocaleString()}
+                status="Completed"
+              />
+            ))}
 
           </div>
 

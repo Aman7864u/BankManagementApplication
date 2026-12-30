@@ -13,6 +13,7 @@ public class TransferRequest {
 
     @NotNull
     @DecimalMin(value = "1.00")
+    @jakarta.validation.constraints.Digits(integer = 13, fraction = 2)
     private BigDecimal amount;
 
     private String description;

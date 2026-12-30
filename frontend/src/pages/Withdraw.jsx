@@ -1,3 +1,4 @@
+import useAccount from "../useAccount";
 import {
   ArrowLeft,
   ArrowUpFromLine,
@@ -12,10 +13,10 @@ import { Link, useNavigate } from "react-router-dom";
 import api from "../api";
 
 function Withdraw() {
+  const { account, error } = useAccount();
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
-    accountId: "",
     amount: "",
   });
 
@@ -33,11 +34,6 @@ function Withdraw() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!formData.accountId) {
-      alert("Please enter your account ID.");
-      return;
-    }
-
     if (!formData.amount || Number(formData.amount) <= 0) {
       alert("Please enter a valid withdrawal amount.");
       return;
@@ -46,27 +42,13 @@ function Withdraw() {
     try {
       setLoading(true);
 
-      const token = localStorage.getItem("token");
-
-      const response = await api.post(
-        "/transactions/withdraw",
-        {
-          accountId: Number(formData.accountId),
-          amount: Number(formData.amount),
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      console.log("Withdrawal successful:", response.data);
+      await api.post("/transactions/" + account.accountNumber + "/withdraw", {
+        amount: formData.amount,
+      });
 
       alert("Money withdrawn successfully!");
 
       setFormData({
-        accountId: "",
         amount: "",
       });
 
@@ -92,6 +74,8 @@ function Withdraw() {
       setLoading(false);
     }
   };
+
+  if (!account) return <p role="status">{error || "Loading account..."}</p>;
 
   return (
     <div className="transaction-page">
@@ -218,11 +202,11 @@ function Withdraw() {
               onSubmit={handleSubmit}
             >
 
-              {/* Account ID */}
+              {/* Account Number */}
               <div className="form-group">
 
-                <label htmlFor="accountId">
-                  Account ID
+                <label htmlFor="accountNumber">
+                  Account Number
                 </label>
 
                 <div className="input-wrapper">
@@ -230,12 +214,12 @@ function Withdraw() {
                   <CreditCard size={18} />
 
                   <input
-                    id="accountId"
-                    name="accountId"
-                    type="number"
-                    placeholder="Enter your account ID"
-                    value={formData.accountId}
-                    onChange={handleChange}
+                    id="accountNumber"
+                    name="accountNumber"
+                    type="text"
+                    placeholder="Enter your account number"
+                    value={account.accountNumber}
+                    readOnly
                     required
                   />
 

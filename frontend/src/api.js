@@ -1,7 +1,9 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: "https://bank-management-system-dyq8.onrender.com/api",
+  baseURL: import.meta.env.VITE_API_URL || (import.meta.env.DEV
+    ? "http://localhost:9090/api"
+    : "https://bank-management-system-dyq8.onrender.com/api"),
   headers: {
     "Content-Type": "application/json",
   },

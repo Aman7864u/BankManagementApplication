@@ -10,10 +10,11 @@ import {
 } from "lucide-react";
 
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import api from "../api";
 
 function Login() {
+  const { state } = useLocation();
   const navigate = useNavigate();
 
   const [showPassword, setShowPassword] = useState(false);
@@ -71,7 +72,7 @@ function Login() {
         localStorage.removeItem("rememberMe");
       }
       
-      navigate("/dashboard");
+      navigate(response.data.role === "ADMIN" ? "/admin" : "/dashboard");
     } catch (error) {
       console.error("Login error:", error);
 
@@ -263,6 +264,8 @@ function Login() {
 
 
           {/* FORM */}
+
+          {state?.notice && <p role="status">{state.notice}</p>}
 
           <form
             className="auth-form"

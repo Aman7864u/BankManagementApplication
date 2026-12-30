@@ -30,6 +30,19 @@ public class AccountService {
     }
 
    
+    public Account primaryAccount(String email) {
+        return accountRepository.findFirstByCustomer_EmailOrderByIdAsc(email)
+                .orElseThrow(() -> new AccountNotFoundException("No account found"));
+    }
+
+    @org.springframework.transaction.annotation.Transactional
+    public void ensureSavingsAccount(String email) {
+        Customer customer = customerRepository.findLockedByEmail(email).orElseThrow();
+        if (accountRepository.findFirstByCustomer_EmailOrderByIdAsc(email).isEmpty()) {
+            createAccount(customer.getId(), AccountType.SAVINGS);
+        }
+    }
+
     // CREATE ACCOUNT
     
 

@@ -22,6 +22,17 @@ public class AccountController {
         this.accountService = accountService;
     }
 
+    @GetMapping("/me")
+    public java.util.Map<String, Object> current(java.security.Principal principal) {
+        Account account = accountService.primaryAccount(principal.getName());
+        var owner = account.getCustomer();
+        return java.util.Map.of("id", account.getId(), "accountNumber", account.getAccountNumber(),
+                "balance", account.getBalance(), "accountType", account.getAccountType(),
+                "status", account.getStatus(), "name", owner.getName(), "email", owner.getEmail(),
+                "phone", java.util.Objects.toString(owner.getPhone(), ""),
+                "address", java.util.Objects.toString(owner.getAddress(), ""));
+    }
+
     // CREATE ACCOUNT
    
     @PostMapping

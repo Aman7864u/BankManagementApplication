@@ -1,3 +1,4 @@
+import useAccount from "../useAccount";
 import {
   ArrowLeft,
   CreditCard,
@@ -12,6 +13,9 @@ import {
 import { Link } from "react-router-dom";
 
 function Profile() {
+  const { account, error } = useAccount();
+  if (!account) return <p role="status">{error || "Loading account..."}</p>;
+
   return (
     <div className="profile-page">
 
@@ -71,7 +75,7 @@ function Profile() {
               </span>
 
               <h2>
-                Customer
+                {account.name}
               </h2>
 
               <p>
@@ -82,7 +86,7 @@ function Profile() {
 
             <div className="profile-status">
               <BadgeCheck size={16} />
-              Active Account
+              {account.status} Account
             </div>
 
           </section>
@@ -119,7 +123,7 @@ function Profile() {
 
                 <div>
                   <span>FULL NAME</span>
-                  <strong>Customer</strong>
+                  <strong>{account.name}</strong>
                 </div>
 
               </div>
@@ -133,7 +137,7 @@ function Profile() {
 
                 <div>
                   <span>EMAIL ADDRESS</span>
-                  <strong>customer@example.com</strong>
+                  <strong>{account.email}</strong>
                 </div>
 
               </div>
@@ -147,7 +151,7 @@ function Profile() {
 
                 <div>
                   <span>PHONE NUMBER</span>
-                  <strong>+91 XXXXX XXXXX</strong>
+                  <strong>{account.phone}</strong>
                 </div>
 
               </div>
@@ -161,7 +165,7 @@ function Profile() {
 
                 <div>
                   <span>ADDRESS</span>
-                  <strong>Your registered address</strong>
+                  <strong>{account.address || "-"}</strong>
                 </div>
 
               </div>
@@ -195,18 +199,18 @@ function Profile() {
 
               <div className="profile-bank-item">
                 <span>ACCOUNT NUMBER</span>
-                <strong>•••• •••• 4821</strong>
+                <strong>{account.accountNumber}</strong>
               </div>
 
               <div className="profile-bank-item">
                 <span>ACCOUNT TYPE</span>
-                <strong>Savings Account</strong>
+                <strong>{account.accountType}</strong>
               </div>
 
               <div className="profile-bank-item">
                 <span>ACCOUNT STATUS</span>
                 <strong className="profile-active">
-                  ● Active
+                  ● {account.status}
                 </strong>
               </div>
 

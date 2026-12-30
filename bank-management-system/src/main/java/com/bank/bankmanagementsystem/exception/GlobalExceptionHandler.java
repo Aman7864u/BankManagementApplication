@@ -72,6 +72,14 @@ public class GlobalExceptionHandler {
     }
 
     
+    @ExceptionHandler(org.springframework.web.bind.MethodArgumentNotValidException.class)
+    public ResponseEntity<Map<String, Object>> invalidRequest(
+            org.springframework.web.bind.MethodArgumentNotValidException exception) {
+        var field = exception.getBindingResult().getFieldError();
+        return createErrorResponse(HttpStatus.BAD_REQUEST,
+                field == null ? "Invalid request" : field.getField() + " " + field.getDefaultMessage());
+    }
+
     // GENERIC EXCEPTION
     
 

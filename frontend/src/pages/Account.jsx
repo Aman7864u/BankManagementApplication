@@ -1,3 +1,4 @@
+import useAccount, { money } from "../useAccount";
 import {
   LayoutDashboard,
   ArrowLeftRight,
@@ -14,6 +15,9 @@ import {
 import { Link } from "react-router-dom";
 
 function Account() {
+  const { account, error } = useAccount();
+  if (!account) return <p role="status">{error || "Loading account..."}</p>;
+
   return (
     <div className="account-page">
 
@@ -145,7 +149,7 @@ function Account() {
             </div>
 
             <div>
-              <strong>Customer</strong>
+              <strong>{account.name}</strong>
               <span>Personal Account</span>
             </div>
           </div>
@@ -164,7 +168,7 @@ function Account() {
               <span>AVAILABLE BALANCE</span>
 
               <h2>
-                ₹84,520.00
+                {money(account.balance)}
               </h2>
 
               <p>
@@ -178,14 +182,14 @@ function Account() {
 
             <div>
               <span>ACCOUNT TYPE</span>
-              <strong>SAVINGS</strong>
+              <strong>{account.accountType}</strong>
             </div>
 
             <div>
               <span>STATUS</span>
 
               <strong className="account-active">
-                ● ACTIVE
+                ● {account.status}
               </strong>
             </div>
 
@@ -321,6 +325,9 @@ function Account() {
 
           <div className="account-info-card">
 
+            <div className="account-info-row">
+              <span>Account ID</span> <strong>{account.id}</strong>
+            </div>
             {/* Account Number */}
             <div className="account-info-row">
               <span>
@@ -328,7 +335,7 @@ function Account() {
               </span>
 
               <strong>
-                •••• •••• 4821
+                {account.accountNumber}
               </strong>
             </div>
 
@@ -339,7 +346,7 @@ function Account() {
               </span>
 
               <strong>
-                Savings Account
+                {account.accountType}
               </strong>
             </div>
 
@@ -350,7 +357,7 @@ function Account() {
               </span>
 
               <strong className="account-active">
-                Active
+                {account.status}
               </strong>
             </div>
 

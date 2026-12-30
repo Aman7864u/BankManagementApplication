@@ -9,6 +9,7 @@ public class WithdrawRequest {
 
     @NotNull
     @DecimalMin(value = "1.00")
+    @jakarta.validation.constraints.Digits(integer = 13, fraction = 2)
     private BigDecimal amount;
 
     public BigDecimal getAmount() {

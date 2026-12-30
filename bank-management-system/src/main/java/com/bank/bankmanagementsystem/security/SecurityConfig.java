@@ -160,6 +160,9 @@ public class SecurityConfig {
                                 "/api/auth/**"
                         ).permitAll()
 
+                        .requestMatchers("/api/accounts/me").authenticated()
+                        .requestMatchers("/api/accounts", "/api/accounts/**").hasRole("ADMIN")
+
                         // Admin APIs
                         .requestMatchers(
                                 "/api/admin/**"

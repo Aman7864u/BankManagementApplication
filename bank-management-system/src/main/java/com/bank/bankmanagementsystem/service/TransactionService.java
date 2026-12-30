@@ -40,7 +40,7 @@ public class TransactionService {
             DepositRequest request
     ) {
 
-        Account account = getAccount(accountNumber);
+        Account account = ownedAccount(accountNumber);
 
         validateAccount(account);
 
@@ -79,14 +79,14 @@ public class TransactionService {
             WithdrawRequest request
     ) {
 
-        Account account = getAccount(accountNumber);
+        Account account = ownedAccount(accountNumber);
 
         validateAccount(account);
 
         BigDecimal amount = request.getAmount();
 
         if (account.getBalance().compareTo(amount) < 0) {
-            throw new RuntimeException("Insufficient balance");
+            throw new IllegalArgumentException("Insufficient balance");
         }
 
         account.setBalance(
@@ -122,11 +122,17 @@ public class TransactionService {
             TransferRequest request
     ) {
 
-        Account sender = getAccount(senderAccountNumber);
-
-        Account receiver = getAccount(
-                request.getReceiverAccountNumber()
-        );
+        String target = request.getReceiverAccountNumber();
+        // Lock both rows in the same order for opposing transfers.
+        Account sender;
+        Account receiver;
+        if (senderAccountNumber.compareTo(target) <= 0) {
+            sender = ownedAccount(senderAccountNumber);
+            receiver = getAccount(target);
+        } else {
+            receiver = getAccount(target);
+            sender = ownedAccount(senderAccountNumber);
+        }
 
         validateAccount(sender);
         validateAccount(receiver);
@@ -134,7 +140,7 @@ public class TransactionService {
         if (sender.getAccountNumber()
                 .equals(receiver.getAccountNumber())) {
 
-            throw new RuntimeException(
+            throw new IllegalArgumentException(
                     "Cannot transfer money to the same account"
             );
         }
@@ -143,7 +149,7 @@ public class TransactionService {
 
         if (sender.getBalance().compareTo(amount) < 0) {
 
-            throw new RuntimeException(
+            throw new IllegalArgumentException(
                     "Insufficient balance"
             );
         }
@@ -186,11 +192,12 @@ public class TransactionService {
 
     // TRANSACTION HISTORY
 
+    @Transactional
     public List<Transaction> getTransactionHistory(
             String accountNumber
     ) {
 
-        getAccount(accountNumber);
+        ownedAccount(accountNumber);
 
         List<Transaction> sentTransactions =
                 transactionRepository
@@ -219,14 +226,24 @@ public class TransactionService {
         return transactions;
     }
 
+    private Account ownedAccount(String number) {
+        Account account = getAccount(number);
+        String email = org.springframework.security.core.context.SecurityContextHolder
+                .getContext().getAuthentication().getName();
+        if (!account.getCustomer().getEmail().equalsIgnoreCase(email)) {
+            throw new IllegalArgumentException("Account not found");
+        }
+        return account;
+    }
+
     // GET ACCOUNT
 
     private Account getAccount(String accountNumber) {
 
         return accountRepository
-                .findByAccountNumber(accountNumber)
+                .findLockedByAccountNumber(accountNumber)
                 .orElseThrow(() ->
-                        new RuntimeException(
+                        new IllegalArgumentException(
                                 "Account not found"
                         )
                 );
@@ -238,7 +255,7 @@ public class TransactionService {
 
         if (account.getStatus() != AccountStatus.ACTIVE) {
 
-            throw new RuntimeException(
+            throw new IllegalArgumentException(
                     "Account is not active"
             );
         }

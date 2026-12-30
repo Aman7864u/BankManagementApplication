@@ -26,10 +26,12 @@ public class Transaction {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "sender_account_id")
+    @com.fasterxml.jackson.annotation.JsonIncludeProperties({"accountNumber"})
     private Account senderAccount;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "receiver_account_id")
+    @com.fasterxml.jackson.annotation.JsonIncludeProperties({"accountNumber"})
     private Account receiverAccount;
 
     @Column(nullable = false)

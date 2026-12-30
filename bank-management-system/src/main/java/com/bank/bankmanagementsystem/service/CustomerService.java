@@ -15,16 +15,21 @@ public class CustomerService {
     private final CustomerRepository customerRepository;
     private final PasswordEncoder passwordEncoder;
 
+    private final AccountService accounts;
+
     public CustomerService(
+            AccountService accounts,
             CustomerRepository customerRepository,
             PasswordEncoder passwordEncoder
     ) {
         this.customerRepository = customerRepository;
+        this.accounts = accounts;
         this.passwordEncoder = passwordEncoder;
     }
 
     // REGISTER CUSTOMER
 
+    @org.springframework.transaction.annotation.Transactional
     public Customer registerCustomer(
             RegisterRequest request
     ) {
@@ -52,7 +57,15 @@ public class CustomerService {
                 )
         );
 
-        return customerRepository.save(customer);
+        Customer saved = customerRepository.save(customer);
+        accounts.ensureSavingsAccount(saved.getEmail());
+        return saved;
+    }
+
+    public void ensureCustomerAccount(Customer customer) {
+        if (customer.getRole() == com.bank.bankmanagementsystem.enums.Role.CUSTOMER) {
+            accounts.ensureSavingsAccount(customer.getEmail());
+        }
     }
 
     // GET CUSTOMER BY ID

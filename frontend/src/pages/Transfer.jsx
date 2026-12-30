@@ -1,3 +1,4 @@
+import useAccount from "../useAccount";
 import {
   ArrowLeft,
   ArrowLeftRight,
@@ -13,11 +14,11 @@ import { Link, useNavigate } from "react-router-dom";
 import api from "../api";
 
 function Transfer() {
+  const { account, error } = useAccount();
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
-    senderAccountId: "",
-    receiverAccountId: "",
+    receiverAccountNumber: "",
     amount: "",
   });
 
@@ -35,18 +36,13 @@ function Transfer() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!formData.senderAccountId) {
-      alert("Please enter your account ID.");
+    if (!formData.receiverAccountNumber) {
+      alert("Please enter the receiver account number.");
       return;
     }
 
-    if (!formData.receiverAccountId) {
-      alert("Please enter the receiver account ID.");
-      return;
-    }
-
-    if (formData.senderAccountId === formData.receiverAccountId) {
-      alert("Sender and receiver account IDs cannot be the same.");
+    if (account.accountNumber === formData.receiverAccountNumber) {
+      alert("Sender and receiver account numbers cannot be the same.");
       return;
     }
 
@@ -58,29 +54,15 @@ function Transfer() {
     try {
       setLoading(true);
 
-      const token = localStorage.getItem("token");
-
-      const response = await api.post(
-        "/transactions/transfer",
-        {
-          senderAccountId: Number(formData.senderAccountId),
-          receiverAccountId: Number(formData.receiverAccountId),
-          amount: Number(formData.amount),
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      console.log("Transfer successful:", response.data);
+      await api.post("/transactions/" + account.accountNumber + "/transfer", {
+        amount: formData.amount,
+        receiverAccountNumber: formData.receiverAccountNumber.trim(),
+      });
 
       alert("Money transferred successfully!");
 
       setFormData({
-        senderAccountId: "",
-        receiverAccountId: "",
+        receiverAccountNumber: "",
         amount: "",
       });
 
@@ -106,6 +88,8 @@ function Transfer() {
       setLoading(false);
     }
   };
+
+  if (!account) return <p role="status">{error || "Loading account..."}</p>;
 
   return (
     <div className="transaction-page">
@@ -220,20 +204,20 @@ function Transfer() {
               {/* Sender */}
               <div className="form-group">
 
-                <label htmlFor="senderAccountId">
-                  Your Account ID
+                <label htmlFor="accountNumber">
+                  Your Account Number
                 </label>
 
                 <div className="input-wrapper">
                   <User size={18} />
 
                   <input
-                    id="senderAccountId"
-                    name="senderAccountId"
-                    type="number"
-                    placeholder="Enter your account ID"
-                    value={formData.senderAccountId}
-                    onChange={handleChange}
+                    id="accountNumber"
+                    name="accountNumber"
+                    type="text"
+                    placeholder="Enter your account number"
+                    value={account.accountNumber}
+                    readOnly
                     required
                   />
                 </div>
@@ -247,19 +231,19 @@ function Transfer() {
               {/* Receiver */}
               <div className="form-group">
 
-                <label htmlFor="receiverAccountId">
-                  Receiver Account ID
+                <label htmlFor="receiverAccountNumber">
+                  Receiver Account Number
                 </label>
 
                 <div className="input-wrapper">
                   <User size={18} />
 
                   <input
-                    id="receiverAccountId"
-                    name="receiverAccountId"
-                    type="number"
-                    placeholder="Enter receiver account ID"
-                    value={formData.receiverAccountId}
+                    id="receiverAccountNumber"
+                    name="receiverAccountNumber"
+                    type="text"
+                    placeholder="Enter receiver account number"
+                    value={formData.receiverAccountNumber}
                     onChange={handleChange}
                     required
                   />
