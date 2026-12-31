@@ -155,6 +155,8 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(auth -> auth
 
+                        .requestMatchers("/", "/index.html", "/assets/**", "/favicon.svg", "/icons.svg",
+                                "/login", "/register", "/dashboard", "/account", "/account/**", "/admin").permitAll()
                         // Public authentication APIs
                         .requestMatchers(
                                 "/api/auth/**"

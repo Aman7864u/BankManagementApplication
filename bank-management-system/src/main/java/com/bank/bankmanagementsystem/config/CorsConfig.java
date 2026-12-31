@@ -18,8 +18,7 @@ public class CorsConfig {
 
         configuration.setAllowedOrigins(
                 List.of(
-                        "http://localhost:5173",
-                        "https://bank-management-system-ashy-three.vercel.app"
+                        "http://localhost:5173"
                 )
         );
 

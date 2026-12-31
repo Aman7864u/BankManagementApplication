@@ -1,0 +1,39 @@
+databases:
+  - name: bankflow-aman-db
+    plan: free
+    region: ohio
+    ipAllowList: []
+
+services:
+  - type: web
+    name: bankflow-aman7864
+    runtime: docker
+    region: ohio
+    plan: free
+    branch: aman1230
+    healthCheckPath: /index.html
+    envVars:
+      - key: PGHOST
+        fromDatabase:
+          name: bankflow-aman-db
+          property: host
+      - key: PGDATABASE
+        fromDatabase:
+          name: bankflow-aman-db
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: bankflow-aman-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: bankflow-aman-db
+          property: password
+      - key: SPRING_PROFILES_ACTIVE
+        value: render
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        value: admin@bankflow.example
+      - key: ADMIN_PASSWORD
+        generateValue: true
